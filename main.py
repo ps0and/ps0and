@@ -9,11 +9,11 @@ from studio_styles import STUDIO_CSS
 
 
 APP_DIR = Path(__file__).resolve().parent
-APP_TITLE = "I 횞 AI Studio"
+APP_TITLE = "I × AI Studio"
 STUDIO_SYMBOL = APP_DIR / "assets" / "ai-rainbow-rounded-symbol.png"
-POINTS = pd.DataFrame({"?낅젰 x": [1, 2, 3, 4, 5], "愿痢↔컪 y": [2, 4, 4, 6, 8]})
+POINTS = pd.DataFrame({"입력 x": [1, 2, 3, 4, 5], "관측값 y": [2, 4, 4, 6, 8]})
 SLOPES = [1.0, 1.25, 1.5, 1.75, 2.0]
-ACTIVITY_TABS = ["1. ?덉긽?섍린", "2. 議곗옉?섍린", "3. 鍮꾧탳?섍린", "4. ?ㅻ챸?섍린"]
+ACTIVITY_TABS = ["1. 예상하기", "2. 조작하기", "3. 비교하기", "4. 설명하기"]
 INTERCEPT = 1
 ACCENT = "#c53948"
 INK = "#2f2d2b"
@@ -25,43 +25,43 @@ def predict_y(x, slope):
 
 
 def squared_error(slope):
-    residuals = POINTS["愿痢↔컪 y"] - predict_y(POINTS["?낅젰 x"], slope)
+    residuals = POINTS["관측값 y"] - predict_y(POINTS["입력 x"], slope)
     return (residuals ** 2).sum()
 
 
 def make_chart(slope=None, prediction=None):
-    x_axis = alt.X("?낅젰 x:Q", scale=alt.Scale(domain=[0, 5.4]), axis=alt.Axis(tickMinStep=1))
-    y_axis = alt.Y("愿痢↔컪 y:Q", scale=alt.Scale(domain=[0, 12]), axis=alt.Axis(tickCount=7))
+    x_axis = alt.X("입력 x:Q", scale=alt.Scale(domain=[0, 5.4]), axis=alt.Axis(tickMinStep=1))
+    y_axis = alt.Y("관측값 y:Q", scale=alt.Scale(domain=[0, 12]), axis=alt.Axis(tickCount=7))
     observed = alt.Chart(POINTS).mark_circle(color=INK, size=100, opacity=1).encode(
-        x=x_axis, y=y_axis, tooltip=["?낅젰 x:Q", "愿痢↔컪 y:Q"]
+        x=x_axis, y=y_axis, tooltip=["입력 x:Q", "관측값 y:Q"]
     )
     chart = observed
     if slope is not None:
-        points = POINTS.assign(?덉륫媛?predict_y(POINTS["?낅젰 x"], slope))
-        models = [("?꾩옱", slope, ACCENT, [1, 0])]
+        points = POINTS.assign(예측값=predict_y(POINTS["입력 x"], slope))
+        models = [("현재", slope, ACCENT, [1, 0])]
         if prediction is not None:
-            models.insert(0, ("泥??덉긽", prediction, BASELINE, [6, 4]))
+            models.insert(0, ("첫 예상", prediction, BASELINE, [6, 4]))
         labels, _, colors, dash_patterns = zip(*models)
         lines = pd.DataFrame([
-            {"?낅젰 x": x, "吏곸꽑??y媛?: predict_y(x, model_slope), "吏곸꽑": label}
+            {"입력 x": x, "직선의 y값": predict_y(x, model_slope), "직선": label}
             for label, model_slope, _, _ in models
             for x in (0, 5.2)
         ])
         residuals = alt.Chart(points).mark_rule(color=ACCENT, opacity=0.55, strokeWidth=2).encode(
-            x=x_axis, y=y_axis, y2="?덉륫媛?Q", tooltip=["?낅젰 x:Q", "愿痢↔컪 y:Q", "?덉륫媛?Q"]
+            x=x_axis, y=y_axis, y2="예측값:Q", tooltip=["입력 x:Q", "관측값 y:Q", "예측값:Q"]
         )
         model_lines = alt.Chart(lines).mark_line(strokeWidth=2.5).encode(
             x=x_axis,
-            y=alt.Y("吏곸꽑??y媛?Q", title="愿痢↔컪 y", scale=alt.Scale(domain=[0, 12])),
+            y=alt.Y("직선의 y값:Q", title="관측값 y", scale=alt.Scale(domain=[0, 12])),
             color=alt.Color(
-                "吏곸꽑:N", scale=alt.Scale(domain=list(labels), range=list(colors)),
+                "직선:N", scale=alt.Scale(domain=list(labels), range=list(colors)),
                 legend=alt.Legend(title=None, orient="top"),
             ),
             strokeDash=alt.StrokeDash(
-                "吏곸꽑:N", scale=alt.Scale(domain=list(labels), range=list(dash_patterns)),
+                "직선:N", scale=alt.Scale(domain=list(labels), range=list(dash_patterns)),
                 legend=None,
             ),
-            order=alt.Order("?낅젰 x:Q"),
+            order=alt.Order("입력 x:Q"),
         )
         chart = model_lines + residuals + observed
 
@@ -101,26 +101,26 @@ def toggle_lesson_panel(panel):
 def show_login_form():
     profile = st.session_state.get("lesson_profile", {})
     with st.form("lesson_login"):
-        st.subheader("濡쒓렇??)
+        st.subheader("로그인")
         with st.container(key="login_fields", horizontal=True, wrap=False, gap="xsmall"):
-            group = st.text_input("紐⑤몺紐?, value=profile.get("group", ""))
-            student_id = st.text_input("?숇쾲", value=profile.get("student_id", ""))
-            name = st.text_input("?대쫫", value=profile.get("name", ""))
-        if st.form_submit_button("???, type="primary"):
+            group = st.text_input("모둠명", value=profile.get("group", ""))
+            student_id = st.text_input("학번", value=profile.get("student_id", ""))
+            name = st.text_input("이름", value=profile.get("name", ""))
+        if st.form_submit_button("저장", type="primary"):
             group, student_id, name = group.strip(), student_id.strip(), name.strip()
             if group and student_id and name:
                 st.session_state.lesson_profile = {"group": group, "student_id": student_id, "name": name}
-                st.success("李몄뿬 ?뺣낫瑜???ν뻽?듬땲??")
+                st.success("참여 정보를 저장했습니다.")
             else:
-                st.error("紐⑤몺紐? ?숇쾲, ?대쫫??紐⑤몢 ?낅젰??二쇱꽭??")
+                st.error("모둠명, 학번, 이름을 모두 입력해 주세요.")
 
 
 def show_padlet_form():
     saved_url = st.session_state.get("lesson_padlet_url", "")
     with st.form("lesson_padlet"):
         st.subheader("Padlet")
-        url = st.text_input("Padlet 留곹겕", value=saved_url, placeholder="https://padlet.com/??)
-        if st.form_submit_button("留곹겕 ???, type="primary"):
+        url = st.text_input("Padlet 링크", value=saved_url, placeholder="https://padlet.com/…")
+        if st.form_submit_button("링크 저장", type="primary"):
             url = url.strip()
             try:
                 parts = urlsplit(url)
@@ -132,10 +132,10 @@ def show_padlet_form():
                 st.session_state.lesson_padlet_url = url
                 saved_url = url
             else:
-                st.error("https://濡??쒖옉?섎뒗 留곹겕瑜??낅젰??二쇱꽭??")
+                st.error("https://로 시작하는 링크를 입력해 주세요.")
 
     if saved_url:
-        st.link_button("Padlet ?닿린", saved_url)
+        st.link_button("Padlet 열기", saved_url)
 
 
 st.set_page_config(
@@ -148,11 +148,11 @@ st.html(STUDIO_CSS)
 with st.sidebar:
     with st.container(key="lesson_menu_title", horizontal=True, vertical_alignment="center", gap="small"):
         st.image(str(STUDIO_SYMBOL), width=28)
-        st.subheader("?섏뾽 李⑥떆 ?좏깮", width="content")
+        st.subheader("수업 차시 선택", width="content")
     lesson = st.selectbox(
-        "李⑥떆 ?좏깮",
+        "차시 선택",
         range(1, 10),
-        format_func=lambda number: f"{number}李⑥떆",
+        format_func=lambda number: f"{number}차시",
         key="lesson",
         label_visibility="collapsed",
     )
@@ -162,18 +162,18 @@ with st.container(key="studio_title", horizontal=True, vertical_alignment="cente
     st.title(f":rainbow[{APP_TITLE}]", width="content")
 if lesson == 1:
     overview_body = f"""
-        <h2 id="lesson-topic">?대뼡 湲곗슱湲곌? ?ㅼ감瑜?以꾩씪源?</h2>
-        <p>湲곗슱湲곕? 癒쇱? ?덉긽????吏곸꽑??吏곸젒 諛붽퓭 遊낆떆?? ?ㅼ감媛 ?щ씪吏??댁쑀瑜?洹몃옒?꾨? 洹쇨굅濡??ㅻ챸??遊낆떆??</p>
+        <h2 id="lesson-topic">어떤 기울기가 오차를 줄일까?</h2>
+        <p>기울기를 먼저 예상한 뒤 직선을 직접 바꿔 봅시다. 오차가 달라진 이유를 그래프를 근거로 설명해 봅시다.</p>
         <dl class="lesson-overview__details">
-            <div><dt>愿痢≪젏</dt><dd>{len(POINTS)}媛?/dd></div>
-            <div><dt>吏곸꽑???덊렪</dt><dd>{INTERCEPT}濡?怨좎젙</dd></div>
-            <div><dt>鍮꾧탳 湲곗?</dt><dd>?ㅼ감???쒓낢??/dd></div>
+            <div><dt>관측점</dt><dd>{len(POINTS)}개</dd></div>
+            <div><dt>직선의 절편</dt><dd>{INTERCEPT}로 고정</dd></div>
+            <div><dt>비교 기준</dt><dd>오차의 제곱합</dd></div>
         </dl>
     """
 else:
     overview_body = """
-        <h2 id="lesson-topic">?ㅼ뒿 以鍮?以?/h2>
-        <p>??李⑥떆???쒕룞??以鍮꾪븯怨??덉뼱??</p>
+        <h2 id="lesson-topic">실습 준비 중</h2>
+        <p>이 차시의 활동을 준비하고 있어요.</p>
     """
 active_panel = st.session_state.get("lesson_panel") if lesson == 1 else None
 overview_open = st.session_state.get("lesson_overview_open", True)
@@ -191,18 +191,18 @@ with st.container(key="lesson_overview"):
                 st.button(
                     ">",
                     key="lesson_fold",
-                    help="?ㅻ뒛???섏뾽 ?묎린" if overview_open else "?ㅻ뒛???섏뾽 ?쇱튂湲?,
+                    help="오늘의 수업 접기" if overview_open else "오늘의 수업 펼치기",
                     on_click=toggle_lesson_overview,
                 )
-            st.markdown("**?ㅻ뒛???섏뾽**", width="content")
+            st.markdown("**오늘의 수업**", width="content")
         if lesson == 1:
             with st.container(key="lesson_action_buttons", horizontal=True, width="content", gap="xsmall"):
                 st.button(
-                    "1李⑥떆", type="primary" if active_panel is None else "secondary",
+                    "1차시", type="primary" if active_panel is None else "secondary",
                     on_click=toggle_lesson_panel, args=(None,),
                 )
                 st.button(
-                    "濡쒓렇??, type="primary" if active_panel == "login" else "secondary",
+                    "로그인", type="primary" if active_panel == "login" else "secondary",
                     on_click=toggle_lesson_panel, args=("login",),
                 )
                 st.button(
@@ -210,7 +210,7 @@ with st.container(key="lesson_overview"):
                     on_click=toggle_lesson_panel, args=("padlet",),
                 )
         else:
-            st.html(f'<span class="lesson-overview__number">{lesson}李⑥떆</span>', width="content")
+            st.html(f'<span class="lesson-overview__number">{lesson}차시</span>', width="content")
 
     with st.container(key="lesson_reveal"):
         with st.container():
@@ -233,23 +233,23 @@ predict_tab, explore_tab, compare_tab, explain_tab = st.tabs(
     key="activity_stages",
     on_change="rerun",
 )
-start_hint = "1. ?덉긽?섍린 ??뿉??湲곗슱湲곕? 癒쇱? 怨⑤씪 二쇱꽭??"
+start_hint = "1. 예상하기 탭에서 기울기를 먼저 골라 주세요."
 
 with predict_tab:
     graph, controls = st.columns([2.35, 1], gap="large")
     with graph, st.container(border=True):
-        st.subheader("愿痢↔컪")
+        st.subheader("관측값")
         if predict_tab.open:
             st.altair_chart(make_chart(), width="stretch", theme=None)
     with controls, st.container(border=True):
         if prediction is None:
-            st.markdown("?ㅼ감???쒓낢?⑹씠 媛???묒쓣 寃?媛숈? 湲곗슱湲곕? 怨⑤씪 蹂댁꽭??")
-            st.select_slider("?덉긽 湲곗슱湲?, options=SLOPES, value=1.5, key="prediction_choice")
-            st.button("泥??덉긽 ???, type="primary", width="stretch", on_click=record_prediction)
+            st.markdown("오차의 제곱합이 가장 작을 것 같은 기울기를 골라 보세요.")
+            st.select_slider("예상 기울기", options=SLOPES, value=1.5, key="prediction_choice")
+            st.button("첫 예상 저장", type="primary", width="stretch", on_click=record_prediction)
         else:
-            st.success(f"泥??덉긽 湲곗슱湲?{prediction:g}????ν뻽?듬땲??")
-            st.markdown("**2. 議곗옉?섍린** ??뿉??吏곸꽑???뺤씤??蹂댁꽭??")
-            st.button("泥섏쓬遺???ㅼ떆 ?섍린", on_click=reset_activity)
+            st.success(f"첫 예상 기울기 {prediction:g}을 저장했습니다.")
+            st.markdown("**2. 조작하기** 탭에서 직선을 확인해 보세요.")
+            st.button("처음부터 다시 하기", on_click=reset_activity)
 
 with explore_tab:
     if prediction is None:
@@ -257,17 +257,17 @@ with explore_tab:
     else:
         graph, controls = st.columns([2.35, 1], gap="large")
         with graph, st.container(border=True):
-            st.subheader("愿痢↔컪怨??꾩옱 吏곸꽑")
+            st.subheader("관측값과 현재 직선")
             if explore_tab.open:
                 st.altair_chart(make_chart(slope), width="stretch", theme=None)
-            st.caption("?몃줈?좎? 媛숈? x?먯꽌 ?덉륫媛믨낵 愿痢↔컪 ?ъ씠??嫄곕━?낅땲??")
+            st.caption("세로선은 같은 x에서 예측값과 관측값 사이의 거리입니다.")
         with controls, st.container(border=True):
-            st.markdown("湲곗슱湲곕? 諛붽? ???먭낵 吏곸꽑 ?ъ씠??嫄곕━媛 ?대뼸寃??щ씪吏?붿? ?댄렣蹂댁꽭??")
+            st.markdown("기울기를 바꿀 때 점과 직선 사이의 거리가 어떻게 달라지는지 살펴보세요.")
             st.select_slider(
-                "?꾩옱 湲곗슱湲?, options=SLOPES, value=slope,
+                "현재 기울기", options=SLOPES, value=slope,
                 key="slope_control", on_change=update_slope,
             )
-            st.markdown(f"?꾩옱 吏곸꽑 **킹 = {slope:g}x + {INTERCEPT}**")
+            st.markdown(f"현재 직선 **ŷ = {slope:g}x + {INTERCEPT}**")
 
 if compare_tab.open:
     with compare_tab:
@@ -276,33 +276,32 @@ if compare_tab.open:
         else:
             graph, results = st.columns([2.35, 1], gap="large")
             with graph, st.container(border=True):
-                st.subheader("泥??덉긽怨??꾩옱 吏곸꽑")
+                st.subheader("첫 예상과 현재 직선")
                 st.altair_chart(make_chart(slope, prediction), width="stretch", theme=None)
                 if slope == prediction:
-                    st.caption("??湲곗슱湲곌? 媛숈븘 吏곸꽑??寃뱀퀜 蹂댁엯?덈떎. 2. 議곗옉?섍린?먯꽌 湲곗슱湲곕? 諛붽퓭 蹂댁꽭??")
+                    st.caption("두 기울기가 같아 직선이 겹쳐 보입니다. 2. 조작하기에서 기울기를 바꿔 보세요.")
             with results, st.container(border=True):
                 first_error = squared_error(prediction)
                 error = squared_error(slope)
-                st.metric(f"泥??덉긽???ㅼ감 ?쒓낢??쨌 湲곗슱湲?{prediction:g}", f"{first_error:.2f}")
+                st.metric(f"첫 예상의 오차 제곱합 · 기울기 {prediction:g}", f"{first_error:.2f}")
                 st.metric(
-                    f"?꾩옱 ?ㅼ감???쒓낢??쨌 湲곗슱湲?{slope:g}", f"{error:.2f}",
+                    f"현재 오차의 제곱합 · 기울기 {slope:g}", f"{error:.2f}",
                     delta=f"{error - first_error:+.2f}", delta_color="inverse",
                 )
-                st.caption("蹂?붾웾? ?꾩옱 ?ㅼ감???쒓낢?⑹뿉??泥??덉긽???ㅼ감???쒓낢?⑹쓣 類 媛믪엯?덈떎.")
+                st.caption("변화량은 현재 오차의 제곱합에서 첫 예상의 오차의 제곱합을 뺀 값입니다.")
 
 with explain_tab:
     if prediction is None:
         st.info(start_hint)
     elif slope == prediction:
-        st.info("2. 議곗옉?섍린 ??뿉??泥??덉긽怨??ㅻⅨ 湲곗슱湲곕? 怨⑤씪 ??吏곸꽑??鍮꾧탳??蹂댁꽭??")
+        st.info("2. 조작하기 탭에서 첫 예상과 다른 기울기를 골라 두 직선을 비교해 보세요.")
     else:
         with st.container(border=True):
-            st.subheader("洹몃옒?꾨? 洹쇨굅濡??ㅻ챸?섍린")
-            st.markdown(f"湲곗슱湲곕? **{prediction:g}**?먯꽌 **{slope:g}**濡?諛붽엥???뚮? ?ㅻ챸??蹂댁꽭??")
+            st.subheader("그래프를 근거로 설명하기")
+            st.markdown(f"기울기를 **{prediction:g}**에서 **{slope:g}**로 바꿨을 때를 설명해 보세요.")
             st.markdown(
-                "1. ?덉륫媛믪씠 愿痢↔컪????媛源뚯썙吏??먭낵 ??硫?댁쭊 ?먯쓣 李얠븘蹂댁꽭?? "
-                "洹몃윴 ?먯씠 ?녿떎硫?洹??댁쑀瑜??ㅻ챸??蹂댁꽭??\n"
-                "2. 媛??먯뿉??嫄곕━???쒓낢???대뼸寃??щ씪議뚮굹?? "
-                "洹?蹂?붾뱾??諛뷀깢?쇰줈 ?ㅼ감???쒓낢?⑹씠 ?щ씪吏??댁쑀瑜??ㅻ챸??蹂댁꽭??"
+                "1. 예측값이 관측값에 더 가까워진 점과 더 멀어진 점을 찾아보세요. "
+                "그런 점이 없다면 그 이유를 설명해 보세요.\n"
+                "2. 각 점에서 거리의 제곱이 어떻게 달라졌나요? "
+                "그 변화들을 바탕으로 오차의 제곱합이 달라진 이유를 설명해 보세요."
             )
-

@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#c53948"
+backgroundColor = "#f8f8f7"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#2f2d2b"
+font = "sans serif"
+
+[theme.sidebar]
+backgroundColor = "#f0f2f6"
+secondaryBackgroundColor = "#ffffff"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+runOnSave = true
+fileWatcherType = "poll"
